@@ -33,6 +33,9 @@ public class ChickenOrEgg {
         Speaker second = new Speaker("Яйцо", false);
         first.start();
         second.start();
+        while (first.isAlive() || second.isAlive()) {
+            Thread.sleep(5);
+        }
         first.join();
         second.join();
         System.out.println("победил: " + last);
