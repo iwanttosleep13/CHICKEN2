@@ -1,55 +1,40 @@
 public class ChickenOrEgg {
-
-    static String lastSpeaker = null;
-    static final int ROUNDS = 10;
-
     static boolean chickenTurn = true;
+    static String last;
 
-    static synchronized void say(String word, boolean isChicken)
-            throws InterruptedException {
-
-        // ждём своей очереди
-        while (chickenTurn != isChicken) {
+    static synchronized void say(String word, boolean chicken) throws InterruptedException {
+        while (chickenTurn != chicken) {
             ChickenOrEgg.class.wait();
         }
-
         System.out.println(word);
-        lastSpeaker = word;
-
-        // передаём ход другому потоку
+        last = word;
         chickenTurn = !chickenTurn;
-
         ChickenOrEgg.class.notifyAll();
     }
 
+    static class Speaker extends Thread {
+        String word;
+        boolean chicken;
+        Speaker(String word, boolean chicken) {
+            this.word = word;
+            this.chicken = chicken;
+        }
+        public void run() {
+            try {
+                for (int i = 0; i < 10; i++) say(word, chicken);
+            } catch (InterruptedException e) {
+                interrupt();
+            }
+        }
+    }
+
     public static void main(String[] args) throws InterruptedException {
-
-        Thread chicken = new Thread(() -> {
-            try {
-                for (int i = 0; i < ROUNDS; i++) {
-                    say("Курица", true);
-                }
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-        });
-
-        Thread egg = new Thread(() -> {
-            try {
-                for (int i = 0; i < ROUNDS; i++) {
-                    say("Яйцо", false);
-                }
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-        });
-
-        chicken.start();
-        egg.start();
-
-        chicken.join();
-        egg.join();
-
-        System.out.println("Спор окончен. Победила " + lastSpeaker);
+        Speaker first = new Speaker("Курица", true);
+        Speaker second = new Speaker("Яйцо", false);
+        first.start();
+        second.start();
+        first.join();
+        second.join();
+        System.out.println("победил: " + last);
     }
 }
