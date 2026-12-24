@@ -8,7 +8,7 @@ public class ChickenOrEgg {
     static synchronized void say(String word, boolean isChicken)
             throws InterruptedException {
 
-        // Ждём своей очереди
+        // ждём своей очереди
         while (chickenTurn != isChicken) {
             ChickenOrEgg.class.wait();
         }
@@ -16,7 +16,7 @@ public class ChickenOrEgg {
         System.out.println(word);
         lastSpeaker = word;
 
-        // Передаём ход другому потоку
+        // передаём ход другому потоку
         chickenTurn = !chickenTurn;
 
         ChickenOrEgg.class.notifyAll();
